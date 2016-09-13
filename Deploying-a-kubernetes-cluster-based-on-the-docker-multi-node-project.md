@@ -80,7 +80,7 @@ cd containers_on_openstack
 ```
 
 ### Clean reinstall
-A clean reinstall of a master of worker node is necessary in case of an insurmountable configuration error ((e.g. Docker daemon problem, flannel problem, etcd problem, kubernetes problem).
+A clean reinstall of a master or worker node is necessary in case of an insurmountable configuration error ((e.g. Docker daemon problem, flannel problem, etcd problem, kubernetes problem).
 
 First you purge the docker en kubernetes installation
 
