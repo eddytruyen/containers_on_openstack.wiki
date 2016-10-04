@@ -69,12 +69,14 @@ You are now ready to deploy apps and services using juju. See the â€˜juju helpâ€
 or look at the homepage of juju: https://jujucharms.com/docs/stable/getting-started 
 
 **IV.a Deploy Kubernetes version 1.1.7 using juju:**
+***The information in this section is outdated***
 
 `$ juju quickstart u/containers/kubernetes-core/0`
 
 The official release of the juju bundle for kubernetes can be found at http://containers.juju.solutions/. This bundle deploys version 1.1.7 of Kubernetes.
 
 **IV.b Deploy latest version of Kubernetes using juju:**
+***The information in this section is outdated***
 
 In order to deploy the latest version of Kubernetes (version 1.2.2) you have to pull the github branch of the juju charm for kubernetes and charm build the charm with charm tools 2.1.2. Then change the bundle to use a local:trusty/kubernetes charm rather than cs:trusty/kubernetes (cs stands for the Charm Store).
 
@@ -97,7 +99,6 @@ juju1 add-relation etcd kubernetes
 ```
 Wait for that process to complete, and you should have v1.2.2 of kubernetes running with a single etcd unit
 
-Note that Kubernetes version 1.2.2 is more heavy-weight than Kubernetes version 1.1.x because of additional functionalities for continuous deployment, rollbacks, canary testing, and resource amd admission control. This also means that installing a master on every node takes to much overhead. Therefore the juju-container team is working on a bundle with one master and multiple workers. 
 
 **V. Scale kubernetes by adding a unit of kubernetes:** 
 
