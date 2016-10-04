@@ -1,7 +1,7 @@
 # Overview of our test setup
 
-We have five mongodb replication sets deployed, each of which are running as different kind of clusters: A kubernetes cluster, a docker swarm cluster, a replication set based on separate mongodb containers, a highly-available and highly automated kubernetes cluster, and as the baseline a natively deployed mongo replication set. 
-We have a benchmark instance that runs various workloads across these different five clusters. 
+We have three mongodb replication sets deployed, each of which are running as different kind of clusters: A kubernetes cluster, a docker swarm cluster, and a highly-available and highly automated kubernetes cluster.
+We have a benchmark instance that runs various workloads across these different clusters. 
 
 # Summary of topology requirements
 It is important that in the topology of each cluster, the different openstack instances run on different physical machines, called droplets. These instances include the various nodes of the system under test as well as the node(s) that run the YCSB benchmark. 
@@ -113,53 +113,6 @@ $ for i in `seq 1 4`; do nova show docker-worker-$i | grep OS-EXT-SRV-ATTR:host;
 
 ```
 
-## Native Mongodb cluster
-
-As a base line we have a replication set of **native mongodb **instances deployed on separate openstack instances. Again they are deployed on the same set of droplets as the worker from the other clusters and have the same flavor configuration:
-
-```
-$ for i in `seq 1 4`; do echo mongodb-$i; nova show mongodb-$i | grep flavor; done
-mongodb-1
-| flavor                               | c2m2 (a5266331-5df2-4afb-b1cc-d1f9a7de574c)                  |
-mongodb-2
-| flavor                               | c2m2 (a5266331-5df2-4afb-b1cc-d1f9a7de574c)                  |
-mongodb-3
-| flavor                               | c2m2 (a5266331-5df2-4afb-b1cc-d1f9a7de574c)                  |
-mongodb-4
-| flavor                               | c2m2 (a5266331-5df2-4afb-b1cc-d1f9a7de574c)
-
-$ for i in `seq 1 4`; do echo mongodb-$i; nova show mongodb-$i | grep host; done
-mongodb-1
-| OS-EXT-SRV-ATTR:host                 | droplet5                                                     |
-| OS-EXT-SRV-ATTR:hypervisor_hostname  | droplet5.cs.kuleuven.be.                                     |
-| hostId                               | 961bec4d02d40f816c87e2e3d0956bbae7c51420dfaef3e53fb9e320     |
-mongodb-2
-| OS-EXT-SRV-ATTR:host                 | droplet8                                                     |
-| OS-EXT-SRV-ATTR:hypervisor_hostname  | droplet8.cs.kuleuven.be.                                     |
-| hostId                               | fcf27cb656f6b1276d16f12c09f0107eaa55abb75efeeae7c67093d7     |
-mongodb-3
-| OS-EXT-SRV-ATTR:host                 | droplet2                                                     |
-| OS-EXT-SRV-ATTR:hypervisor_hostname  | droplet2.cs.kuleuven.be.                                     |
-| hostId                               | 29ed2d8018847da1c7e60dfbee0ca64c7b5960e40960bccd2ab53a74     |
-mongodb-4
-| OS-EXT-SRV-ATTR:host                 | droplet6                                                     |
-| OS-EXT-SRV-ATTR:hypervisor_hostname  | droplet6.cs.kuleuven.be.                                     |
-| hostId                               | 25a0efb4b1ee3d4aaed5daebbb819d92c033929ff9ff694328d04e4b     |
-```
-
-## Replication set of three Docker-only instances of flavor c2m2 and one Docker-only instance of flavor c2m2
-
-```
-$ for i in `seq 1 4`; do echo $i; nova show mongodb-docker-$i | grep OS-EXT-SRV-ATTR:host; done
-1
-| OS-EXT-SRV-ATTR:host                 | droplet8                                                     |
-2
-| OS-EXT-SRV-ATTR:host                 | droplet5                                                     |
-3
-| OS-EXT-SRV-ATTR:host                 | droplet2                                                     |
-4
-| OS-EXT-SRV-ATTR:host                 | droplet6
-```
 
 
 
@@ -181,42 +134,6 @@ $ nova show juju-etcd-1 | grep OS-EXT-SRV-ATTR:host
 ```
 
 
-## Summary of all instances:
-
-```
-$ nova list
-+--------------------------------------+--------------------------+--------+------------+-------------+-----------------------------------------+
-| ID                                   | Name                     | Status | Task State | Power State | Networks                                |
-+--------------------------------------+--------------------------+--------+------------+-------------+-----------------------------------------+
-| 12dea1d7-357e-4912-b9be-b64c92c24025 | YCSB-2                   | ACTIVE | -          | Running     | eddy_lab=172.17.13.212, 192.168.104.119 |
-| 11fdd56b-317e-4852-a4be-45e402c14bbb | docker-master            | ACTIVE | -          | Running     | eddy_lab=172.17.13.55                   |
-| 3d064832-209c-4b21-9e45-4eb4cb084f82 | docker-worker-1          | ACTIVE | -          | Running     | eddy_lab=172.17.13.49                   |
-| 7ab20626-d05c-4e6e-9370-ce86d67ede71 | docker-worker-2          | ACTIVE | -          | Running     | eddy_lab=172.17.13.50                   |
-| d61a609e-4698-452b-9039-0f1ed99e7147 | docker-worker-3          | ACTIVE | -          | Running     | eddy_lab=172.17.13.51                   |
-| 9e4247f4-a845-457f-8efe-67b866140bc9 | docker-worker-4          | ACTIVE | -          | Running     | eddy_lab=172.17.13.54                   |
-| fcc28c69-a044-44bd-bf82-18a5f697fd68 | juju-deployer            | ACTIVE | -          | Running     | eddy_lab=172.17.13.56                   |
-| 8f3864dd-2a33-4eba-bae8-6b5d781a559e | juju-etcd-1              | ACTIVE | -          | Running     | eddy_lab=172.17.13.119, 192.168.104.109 |
-| babe13fa-fadf-4f42-bd70-8e54ddaffc1a | juju-openstack-machine-0 | ACTIVE | -          | Running     | eddy_lab=172.17.13.110, 192.168.104.169 |
-| 0552d1a4-c26a-4527-8fd8-6449f71a9de1 | juju-worker-1            | ACTIVE | -          | Running     | eddy_lab=172.17.13.111, 192.168.104.158 |
-| 01bf7d7e-5981-423b-bdcf-0ec33f9a840f | juju-worker-2            | ACTIVE | -          | Running     | eddy_lab=172.17.13.112, 192.168.104.127 |
-| 7a4495e3-352a-49d6-9407-aef8243075ed | juju-worker-3            | ACTIVE | -          | Running     | eddy_lab=172.17.13.115, 192.168.104.115 |
-| f57942bb-64a5-4574-941b-848ae1aff3fa | juju-worker-4            | ACTIVE | -          | Running     | eddy_lab=172.17.13.121, 192.168.104.161 |
-| a36ddb8d-3e6f-49d5-89a4-b975b026368f | kube-master              | ACTIVE | -          | Running     | eddy_lab=172.17.13.43                   |
-| c818bcee-d805-4b93-b6fd-47df521019ee | kube-worker-1            | ACTIVE | -          | Running     | eddy_lab=172.17.13.46                   |
-| b09f1f45-d75f-4e67-b43a-4776221281ca | kube-worker-2            | ACTIVE | -          | Running     | eddy_lab=172.17.13.44                   |
-| b17e1f7a-d755-440c-adbd-d4365e161d14 | kube-worker-3            | ACTIVE | -          | Running     | eddy_lab=172.17.13.45                   |
-| f5d7f4ef-155f-4fe6-ad29-07645531c2ad | kube-worker-4            | ACTIVE | -          | Running     | eddy_lab=172.17.13.47                   |
-| b4367482-15b4-4301-8e85-0c06e176311a | mongodb-1                | ACTIVE | -          | Running     | eddy_lab=172.17.13.172, 192.168.104.159 |
-| d58ed49b-0214-48ae-bd87-fb434683999e | mongodb-2                | ACTIVE | -          | Running     | eddy_lab=172.17.13.173, 192.168.104.108 |
-| bf78e461-b16c-45c9-abc6-883ed9daf876 | mongodb-3                | ACTIVE | -          | Running     | eddy_lab=172.17.13.48                   |
-| fc850854-f426-4785-9ff4-b68d38992798 | mongodb-4                | ACTIVE | -          | Running     | eddy_lab=172.17.13.52                   |
-| 39d120cd-3a12-457d-b377-fe8cd576ada4 | mongodb-docker-1         | ACTIVE | -          | Running     | eddy_lab=172.17.13.122                  |
-| 30e6fb97-4bbf-4a98-8dc0-f6dd02c28761 | mongodb-docker-2         | ACTIVE | -          | Running     | eddy_lab=172.17.13.123                  |
-| 8dc2aecc-98c6-411d-aa5f-01cc311081f5 | mongodb-docker-3         | ACTIVE | -          | Running     | eddy_lab=172.17.13.11                   |
-| f0de6781-86f6-40f9-bdf6-a758570e3ae9 | mongodb-docker-4         | ACTIVE | -          | Running     | eddy_lab=172.17.13.53                   |
-+--------------------------------------+--------------------------+--------+------------+-------------+-----------------------------------------+
-```
-
 # Installation procedure of clusters
 
 ## Prerequisite actions on all machines
@@ -229,8 +146,6 @@ ssh -tA ubuntu@172.17.13.$i 'sudo apt-get update; sudo apt-get install git -y; g
 ```
 
 ## Installation of Kubernetes cluster
-
-At the time of writing this, the latest stable release of kubernetes is 1.2.4, but there is a serious bug in the hyperkube binary that we use for setting up the kubernetes cluster.  That's why we test a more stable version of Kubernetes: v1.1.7, which is the last major release of version 1.1 Look here for more details: https://github.com/eddytruyen/containers_on_openstack/wiki/Deploying-a-kubernetes-cluster-with-one-master-and-multiple-workers#bug-in-kubernetes-123
 
 
 We have followed the procedure as explained in http://kubernetes.io/docs/getting-started-guides/docker-multinode/.
@@ -255,10 +170,6 @@ Then clone the kube-deploy repository in your HOME DIR
 ```
 git clone https://github.com/kubernetes/kube-deploy/
 ```
-Copy the master.sh and worker.sh scripts from directory ~/containers_on_openstack into directory ~/kube-deploy/docker-multinode/: `cp master.sh worker.sh ~/kube-deploy/docker-multinode`
-These scripts are basically the scripts from version 1.1.7, changed with all the improvements of the same scripts from the latest stable version at the time of writing, version 1.2.4. 
-These scripts are also changed with an additional environment variable that refers to the registry from where hyperkube should be pulled. 
-
 
 Then install the master as follows: execute `cd containers_on_openstack; ./kubernetes-docker-multi-node-install-master.sh` as root
 
