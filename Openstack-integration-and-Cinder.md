@@ -27,7 +27,7 @@ The disadvantage of using a hostPath volume is that when the Pod is created on a
 ### Integrating Kubernetes with Openstack
 First of all, you need to start the hyperkube container with 2 options `cloud-provider=openstack` and `cloud-config=`file that is located inside the hyperkube container image or on a mounted host path`.
 
-The cloud_config file can be found in [here](../../tree/master/openstack-integration/hyperkube/cloud_config)
+The cloud_config file can be found in [here](https://github.com/eddytruyen/containers_on_openstack/tree/master/openstack-integration/hyperkube)
 
 
 #### Attaching cloud_config file via a volume mount to the hyperkube image
@@ -63,7 +63,7 @@ docker run \
 
 Run Kubernetes with the modified master and worker scripts
 
-See `master.sh` and `worker.sh` [here](../../tree/master/openstack-integration/hyperkube) Copy these 2 files to the `~/kube-deploy/docker-multinode/` directory.
+See `master.sh` and `worker.sh` [here](https://github.com/eddytruyen/containers_on_openstack/tree/master/openstack-integration/hyperkube) Copy these 2 files to the `~/kube-deploy/docker-multinode/` directory.
 
 See kube-yaml-files-of-services/kube-mongo in code repository.
 A cinder volume is referenced in the pv.yaml file. The persistent volume is bound to an application via a claim.
