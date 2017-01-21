@@ -25,45 +25,33 @@ You can then reference the created directory in Kubernetes pods using an hostPat
 The disadvantage of using a hostPath volume is that when the Pod is created on another node the hostPath volume cannot be migrated to the another node. It is therefore better to link the Pods with a **cinder** volume or a **flocker** volume.
 
 ### Integrating Kubernetes with Openstack
-First of all, you need to start the hyperkube container with 2 options `cloud-provider=openstack` and `cloud-config=`file that is located inside the hyperkube container image or on a mounted host path`.
+First of all, you have to use the official kube-deploy/docker-multinode release:
+```
+git clone https://github.com/kubernetes/kube-deploy/
+```
+
+Second you need to start the master and worker with 2 options `cloud-provider=openstack` and `cloud-config=`file that is located inside a mounted host path`.
 
 The cloud_config file can be found in [here](https://github.com/eddytruyen/containers_on_openstack/tree/master/openstack-integration/hyperkube)
 
 
 #### Attaching cloud_config file via a volume mount to the hyperkube image
 
-Simply link the volume to the hyperkube container:
+Simply link the volume to the hyperkube container by modifying the master and worker startup scripts in docker-multinode/common.sh:
 
 ```
 docker run \
-        --net=host \
-        --pid=host \
-        --privileged \
-        --restart=on-failure \
-        -d \
-        -v /sys:/sys:ro \
-        -v /var/run:/var/run:rw  \
-        -v /:/rootfs:ro \
-        -v /var/lib/docker/:/var/lib/docker:rw \
-        -v /var/lib/kubelet/:/var/lib/kubelet:rw \
-        **-v /home/ubuntu/containers_on_openstack/openstack-integration/hyperkube:/openstack \**
+        [..]
+        -v /home/ubuntu/containers_on_openstack/openstack-integration/hyperkube:/openstack
         /hyperkube:v${K8S_VERSION} \
         /hyperkube kubelet \
-            --allow-privileged=true \
-            --api-servers=http://${MASTER_IP}:8080 \
-            --address=0.0.0.0 \
-            --enable-server \
-            --cluster-dns=10.0.0.10 \
-            --cluster-domain=cluster.local \
-            --containerized \
-            **--cloud-provider=openstack \**
-            **--cloud-config=/openstack/cloud_config \**
+            [..]
+            --cloud-provider=openstack
+            --cloud-config=/openstack/cloud_config
             --v=2
 ```
 
-Run Kubernetes with the modified master and worker scripts
-
-See `master.sh` and `worker.sh` [here](https://github.com/eddytruyen/containers_on_openstack/tree/master/openstack-integration/hyperkube) Copy these 2 files to the `~/kube-deploy/docker-multinode/` directory.
+# Trying it out with an example
 
 See kube-yaml-files-of-services/kube-mongo in code repository.
 A cinder volume is referenced in the pv.yaml file. The persistent volume is bound to an application via a claim.
