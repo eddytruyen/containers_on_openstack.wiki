@@ -63,7 +63,7 @@ docker run \
 
 Run Kubernetes with the modified master and worker scripts
 
-See `master.sh` and `worker.sh` [here](../../tree/master/openstack-integration/hyperkube/../../tree/master/openstack-integration/hyperkube/) Copy these 2 files to the `~/kube-deploy/docker-multinode/` directory.
+See `master.sh` and `worker.sh` [here](../../tree/master/openstack-integration/hyperkube) Copy these 2 files to the `~/kube-deploy/docker-multinode/` directory.
 
 See kube-yaml-files-of-services/kube-mongo in code repository.
 A cinder volume is referenced in the pv.yaml file. The persistent volume is bound to an application via a claim.
