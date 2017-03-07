@@ -32,10 +32,10 @@ git clone https://github.com/kubernetes/kube-deploy/
 
 Second you need to start the master and worker with 2 options `cloud-provider=openstack` and `cloud-config=`file that is located inside a mounted host path`.
 
-The cloud_config file can be found in [here](https://github.com/eddytruyen/containers_on_openstack/tree/master/openstack-integration/hyperkube)
+The cloud-config file can be found in [here](https://github.com/eddytruyen/containers_on_openstack/tree/master/openstack-integration/hyperkube)
 
 
-#### Attaching cloud_config file via a volume mount to the hyperkube image
+#### Attaching cloud-config file via a volume mount to the hyperkube image
 
 Simply link the volume to the hyperkube container by modifying the master and worker startup scripts in docker-multinode/common.sh:
 
