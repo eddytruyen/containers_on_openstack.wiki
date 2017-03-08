@@ -99,3 +99,66 @@ Node join complete:
 Run 'kubectl get nodes' on the master to see this machine join.
 ```
 All configuration files are at https://github.com/eddytruyen/containers_on_openstack/tree/master/kubeadm
+
+##Results
+
+### YCSB Workloada via loadbalancer
+
+```
+ubuntu@yscb-3:~/YCSB-eddy/YCSB$ ./bin/ycsb load mongodb -P workloads/workloada -threads 1 -p recordcount=100000 -p operationcount=1000 -p mongodb.url=mongodb://172.17.13.147:27017/ycsb
+[OVERALL], RunTime(ms), 136272.0
+[OVERALL], Throughput(ops/sec), 733.8264647176236
+[TOTAL_GCS_PS_Scavenge], Count, 40.0
+[TOTAL_GC_TIME_PS_Scavenge], Time(ms), 112.0
+[TOTAL_GC_TIME_%_PS_Scavenge], Time(%), 0.08218856404837384
+[TOTAL_GCS_PS_MarkSweep], Count, 0.0
+[TOTAL_GC_TIME_PS_MarkSweep], Time(ms), 0.0
+[TOTAL_GC_TIME_%_PS_MarkSweep], Time(%), 0.0
+[TOTAL_GCs], Count, 40.0
+[TOTAL_GC_TIME], Time(ms), 112.0
+[TOTAL_GC_TIME_%], Time(%), 0.08218856404837384
+[CLEANUP], Operations, 1.0
+[CLEANUP], AverageLatency(us), 10076.0
+[CLEANUP], MinLatency(us), 10072.0
+[CLEANUP], MaxLatency(us), 10079.0
+[CLEANUP], 95thPercentileLatency(us), 10079.0
+[CLEANUP], 99thPercentileLatency(us), 10079.0
+[INSERT], Operations, 100000.0
+[INSERT], AverageLatency(us), 1251.90297
+[INSERT], MinLatency(us), 506.0
+[INSERT], MaxLatency(us), 147199.0
+[INSERT], 95thPercentileLatency(us), 1717.0
+[INSERT], 99thPercentileLatency(us), 3127.0
+[INSERT], Return=OK, 100000
+```
+
+### YCSB workloada via nodeport at most nearest kubernetes cluster node, which is also the master node
+
+```
+ubuntu@yscb-3:~/YCSB-eddy/YCSB$ ./bin/ycsb load mongodb -P workloads/workloada -threads 1 -p recordcount=100000 -p operationcount=1000 -p mongodb.url=mongodb://172.17.13.144:30728/ycsb
+INFO: Closed connection [connectionId{localValue:2, serverValue:7}] to 172.17.13.144:30728 because the pool has been closed.
+[OVERALL], RunTime(ms), 77439.0
+[OVERALL], Throughput(ops/sec), 1291.3389893981068
+[TOTAL_GCS_PS_Scavenge], Count, 40.0
+[TOTAL_GC_TIME_PS_Scavenge], Time(ms), 77.0
+[TOTAL_GC_TIME_%_PS_Scavenge], Time(%), 0.09943310218365423
+[TOTAL_GCS_PS_MarkSweep], Count, 0.0
+[TOTAL_GC_TIME_PS_MarkSweep], Time(ms), 0.0
+[TOTAL_GC_TIME_%_PS_MarkSweep], Time(%), 0.0
+[TOTAL_GCs], Count, 40.0
+[TOTAL_GC_TIME], Time(ms), 77.0
+[TOTAL_GC_TIME_%], Time(%), 0.09943310218365423
+[CLEANUP], Operations, 1.0
+[CLEANUP], AverageLatency(us), 3803.0
+[CLEANUP], MinLatency(us), 3802.0
+[CLEANUP], MaxLatency(us), 3803.0
+[CLEANUP], 95thPercentileLatency(us), 3803.0
+[CLEANUP], 99thPercentileLatency(us), 3803.0
+[INSERT], Operations, 100000.0
+[INSERT], AverageLatency(us), 666.56789
+[INSERT], MinLatency(us), 407.0
+[INSERT], MaxLatency(us), 99391.0
+[INSERT], 95thPercentileLatency(us), 922.0
+[INSERT], 99thPercentileLatency(us), 1444.0
+[INSERT], Return=OK, 100000
+```
