@@ -98,3 +98,4 @@ Node join complete:
 
 Run 'kubectl get nodes' on the master to see this machine join.
 ```
+All configuration files at https://github.com/eddytruyen/containers_on_openstack/kubeadm
