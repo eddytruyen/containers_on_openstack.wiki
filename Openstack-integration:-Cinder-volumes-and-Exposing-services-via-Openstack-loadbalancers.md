@@ -65,7 +65,7 @@ Steps to do that:
 ```
 git clone https://github.com/kubernetes/kubernetes
 cd kubernetes
-git checkout v1.4.8 
+git checkout v1.1.7 
 build/run.sh hack/build-go
 ```
 The last command actually runs the entire build process in a Docker container.
