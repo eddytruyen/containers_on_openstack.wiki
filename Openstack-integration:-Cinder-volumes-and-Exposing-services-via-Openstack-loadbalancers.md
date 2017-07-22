@@ -102,4 +102,8 @@ See kube-yaml-files-of-services/kube-mongo in code repository.
 A cinder volume is referenced in the pv.yaml file. The persistent volume is bound to an application via a claim.
 A mongodb pod mounts its data/db dir to the claimed directory.
 
+# Exposing a Kubernetes service via an openstack loadbalancer
+The above cloud-config also configures kubernetes to use the LBaas openstack service. 
+For example deploy a cassandra service of type loadbalancer: https://github.com/eddytruyen/containers_on_openstack/tree/master/kube-yaml-files-of-services/cassandra/experiment-2
+
 
