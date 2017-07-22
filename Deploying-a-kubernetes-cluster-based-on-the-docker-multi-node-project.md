@@ -73,7 +73,7 @@ sudo apt-get install git
 git clone https://github.com/eddytruyen/containers_on_openstack
 git clone https://github.com/kubernetes/kube-deploy
 sudo su # execute the following as root
-export K8S_VERSION=v1.2.6
+export K8S_VERSION=v1.4.8
 export MASTER_IP=172.17.x.y
 cd containers_on_openstack
 ./kubernetes-docker-multi-node-install-worker.sh
