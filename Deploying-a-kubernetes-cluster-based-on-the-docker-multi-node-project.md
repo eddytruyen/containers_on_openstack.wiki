@@ -97,7 +97,7 @@ IMPORTANT: If you want to reconnect to existing kubernetes workers that were run
 
 ```
 sudo su
-export K8S_VERSION=v1.2.6
+export K8S_VERSION=v1.4.8
 export MASTER_IP=172.17.x.y
 cd containers_on_openstack
 ./kubernetes-docker-multi-node-install-[master/worker].sh
