@@ -57,7 +57,4 @@ See kube-yaml-files-of-services/kube-mongo in code repository.
 A cinder volume is referenced in the pv.yaml file. The persistent volume is bound to an application via a claim.
 A mongodb pod mounts its data/db dir to the claimed directory.
 
-## Other volume managers:
-
-I successfully used [Flocker](../wiki/Installing-Flocker-for-automated-volume-migration) for integrating Cinder and Kubernetes
 
