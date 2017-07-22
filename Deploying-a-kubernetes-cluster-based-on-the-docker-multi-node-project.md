@@ -75,8 +75,8 @@ cd containers_on_openstack/docker_1.12
 ./kubernetes-docker-multi-node-install-worker.sh
 ```
 
-###Configuring IPtables
-Then run the following statement for each master and worker node in a non-root session with user ubuntu
+### Configuring IPtables
+Then run the following statement for each master and worker node in a non-root session with user ubuntu.
 (Docker 1.12 changed its default firewall configuration to only allow declared container ports):
 
 ```
@@ -86,7 +86,7 @@ sudo iptables -P FORWARD ACCEPT
 ### Clean reinstall
 A clean reinstall of a master or worker node is necessary in case of an insurmountable configuration error ((e.g. Docker daemon problem, flannel problem, etcd problem, kubernetes problem).
 
-First you purge the docker en kubernetes installation
+First you purge the docker and kubernetes installation
 
 ```
 sudo su # execute the following as root
