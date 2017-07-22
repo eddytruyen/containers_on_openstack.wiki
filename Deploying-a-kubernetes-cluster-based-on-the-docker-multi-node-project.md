@@ -1,4 +1,4 @@
-This wiki page explains setting up a cluster with One master node and multiple worker nodes using the docker-multinode project: https://github.com/eddytruyen/kube-deploy/tree/master/docker-multinode
+This wiki page explains setting up a cluster with One master node and multiple worker nodes using the docker-multinode project: https://github.com/eddytruyen/kube-deploy/blob/master/docker-multinode/README.md#overview
 
 All code only works for ubuntu trusty 14.04
 
@@ -75,9 +75,8 @@ cd containers_on_openstack/docker_1.12
 ./kubernetes-docker-multi-node-install-worker.sh
 ```
 
-### Configuring IPtables
-Then run the following statement for each master and worker node in a non-root session with user ubuntu.
-(Docker 1.12 changed its default firewall configuration to only allow declared container ports):
+### Only for docker 1.12 and beyond
+(Docker 1.12 changed its default firewall configuration to a more protective mode. Therefore to allow connections to services in Kubernetes, make sure to run the following command on each master and worker node in a non-root user session.
 
 ```
 sudo iptables -P FORWARD ACCEPT
