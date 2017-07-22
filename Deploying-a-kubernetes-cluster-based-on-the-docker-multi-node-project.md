@@ -1,4 +1,6 @@
-This wiki page explains setting up a cluster with One master node and multiple worker nodes using the docker-multinode project: https://github.com/kubernetes/kube-deploy/tree/master/docker-multinode
+This wiki page explains setting up a cluster with One master node and multiple worker nodes using the docker-multinode project: https://github.com/eddytruyen/kube-deploy/tree/master/docker-multinode
+
+All code only works for ubuntu trusty 14.04
 
 A master node includes the following containers:
 * a kubelet agent
@@ -26,7 +28,7 @@ To ensure that the topology meets this criteria, we have used the following nova
 nova boot --image 18315266-7077-424e-a1fd-341d4f5fbafd --flavor c8m8 --nic net-id=ebf4fe25-7da3-4cc9-ba3c-50e270061c38 --key-name eddysputykeyathome --availability-zone nova:droplet4 kube-master
 ```
 ```
-nova boot --image 18315266-7077-424e-a1fd-341d4f5fbafd --flavor c1m1 --nic net-id=ebf4fe25-7da3-4cc9-ba3c-50e270061c38 --key-name eddysputykeyathome --availability-zone nova:droplet6 kube-worker-1
+nova boot --image 18315266-7077-424e-a1fd-341d4f5fbafd --flavor c2m4 --nic net-id=ebf4fe25-7da3-4cc9-ba3c-50e270061c38 --key-name eddysputykeyathome --availability-zone nova:droplet6 kube-worker-1
 ```
 
 ```
@@ -46,38 +48,40 @@ for i in `seq 1 4`; do echo $i; nova show kube-worker-$i | grep OS-EXT-SRV-ATTR:
 ### Bootstrapping the master
 
 ```
-sudo apt-get update
-sudo apt-get dist-upgrade
-sudo apt-get install git
+apt-get update
+apt-get install -y git
 git clone https://github.com/eddytruyen/containers_on_openstack
-git clone https://github.com/kubernetes/kube-deploy
-sudo su # execute the following as root
-export K8S_VERSION=v1.2.6
-export MASTER_IP=172.17.x.y
-cd containers_on_openstack
+git clone https://github.com/eddytruyen/kube-deploy
+export MASTER_IP=172.17.13.152
+export K8S_VERSION=v1.4.8
+echo export MASTER_IP=172.17.13.152 >> ~/.bashrc
+echo export K8S_VERSION=v1.4.8 >> ~/.bashrc
+cd containers_on_openstack/docker_1.12
 ./kubernetes-docker-multi-node-install-master.sh
-
-#execute the following only the first time
-export KUBECTL_VERSION=v1.2.6
-./getkubectl.sh
-kubectl get nodes
 ```
-
 
 ### Adding a worker node
 
 ```
-sudo apt-get update
-sudo apt-get dist-upgrade
-sudo apt-get install git
+apt-get update
+apt-get install -y git
 git clone https://github.com/eddytruyen/containers_on_openstack
-git clone https://github.com/kubernetes/kube-deploy
-sudo su # execute the following as root
+git clone https://github.com/eddytruyen/kube-deploy
+export MASTER_IP=172.17.13.152
 export K8S_VERSION=v1.4.8
-export MASTER_IP=172.17.x.y
-cd containers_on_openstack
+echo export MASTER_IP=172.17.13.152 >> ~/.bashrc
+echo export K8S_VERSION=v1.4.8 >> ~/.bashrc
+cd containers_on_openstack/docker_1.12
 ./kubernetes-docker-multi-node-install-worker.sh
 ```
+
+###Configuring IPtables
+Then run the following statement for each master and worker node in a non-root session with user ubuntu
+(Docker 1.12 changed its default firewall configuration to only allow declared container ports):
+
+```
+sudo iptables -P FORWARD ACCEPT
+``` 
 
 ### Clean reinstall
 A clean reinstall of a master or worker node is necessary in case of an insurmountable configuration error ((e.g. Docker daemon problem, flannel problem, etcd problem, kubernetes problem).
@@ -86,7 +90,7 @@ First you purge the docker en kubernetes installation
 
 ```
 sudo su # execute the following as root
-cd containers_on_openstack
+cd containers_on_openstack/docker_1.12
 ./kubernetes-clean-install-pre-reboot.sh
 reboot
 ```
@@ -98,7 +102,7 @@ IMPORTANT: If you want to reconnect to existing kubernetes workers that were run
 ```
 sudo su
 export K8S_VERSION=v1.4.8
-export MASTER_IP=172.17.x.y
+export MASTER_IP=172.17.13.152
 cd containers_on_openstack
 ./kubernetes-docker-multi-node-install-[master/worker].sh
 ```
