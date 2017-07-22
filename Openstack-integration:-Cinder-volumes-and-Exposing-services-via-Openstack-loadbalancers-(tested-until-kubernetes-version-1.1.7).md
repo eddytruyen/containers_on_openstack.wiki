@@ -72,7 +72,7 @@ The last command actually runs the entire build process in a Docker container.
 
 * Then edit 2 files in directory kubernetes/cluster/images/hyperkube.
 
-Edit the Makefile to ensure that the VERSION variable is set to v1.4.8 and that a Docker image is being build and pushed for your own Docker repository (other than the original hyperkube's repository).  Also edit the Dockerfile to ensure that your cloud_config file is copied into the Dockerfile. 
+Edit the Makefile to ensure that the VERSION variable is set to v1.1.7 and that a Docker image is being build and pushed for your own Docker repository (other than the original hyperkube's repository).  Also edit the Dockerfile to ensure that your cloud_config file is copied into the Dockerfile. 
 
 Examples of the modified Makefile and Docker file can be found [here](../../tree/master/openstack-integration/building-customized-hyperkube)
 
