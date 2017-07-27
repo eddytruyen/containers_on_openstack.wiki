@@ -75,8 +75,8 @@ cd containers_on_openstack/docker_1.12
 ./kubernetes-docker-multi-node-install-worker.sh
 ```
 
-### Only for docker 1.12 and beyond
-(Docker 1.12 changed its default firewall configuration to a more protective mode. Therefore to allow connections to services in Kubernetes, make sure to run the following command on each master and worker node in a non-root user session.
+### Only for docker 1.13 and beyond
+(Docker 1.13 changed its default firewall configuration to a more protective mode. Therefore to allow connections to services in Kubernetes, make sure to run the following command on each master and worker node in a non-root user session.
 
 ```
 sudo iptables -P FORWARD ACCEPT
