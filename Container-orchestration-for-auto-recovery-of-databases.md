@@ -4,7 +4,7 @@ All configurations for the MongoDB deployments, YCSB benchmark, and the results 
 
 Additional information for experiment 1: 
 * A detailed analysis of the reported resource consumption for Workload E in Table 2 of the paper can be found in the in [this excell sheet](../tree/master/Middleware2017/experiment1/research_question_1/results/dstat-analysis/Comparison_Ev1.xlsx )
-* An overview of the mean and 0.95 quantile response latencies for all workloads of research question 1 and q can be found
+* An overview of the mean and 0.95 quantile response latencies for all workloads of research questions 1 and 2 can be found
 [here](../tree/master/Middleware2017/experiment1/research_question_1/results/Rdata-results) and [here](../tree/master/Middleware2017/experiment1/research_question_2/results/Rdata-results) 
 * All Rdata is stored in rds files.
 
