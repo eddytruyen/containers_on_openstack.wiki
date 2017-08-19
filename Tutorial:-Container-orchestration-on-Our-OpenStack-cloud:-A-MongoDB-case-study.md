@@ -667,24 +667,11 @@ RSO PRIMARY>
 
 ## Installing resource consumption metrics suite at the machines
 
-This was done using sysstat package:
+This was done using dstat
 
 ```
-sudo apt-get install sysstat
+sudo apt-get install dstat
 ```
-How to configure this package can be found here: http://www.leonardoborda.com/blog/how-to-configure-sysstatsar-on-ubuntudebian/
-
-
-Automated scripts for installing and configuring sysstat are available in directory kubernetes_on_openstack 
-First execute `./sysstat_install`, then execute `sudo su`, then execute `./configure_sysstat`. To start or stop sysstat
-execute `./start_sysstat` and `./stop_sysstat`. respectively. 
-
- 
-Usage of sar for analysis of results
-http://bencane.com/2012/07/08/sar-sysstat-linux-performance-statistics-with-ease/
-
-Use `sar -r ` and `sar` for memory and cpu utilisation stats, respectively
-
 ## Installing and running the YCSB benchmark
 
 On instance YCSB-2 you can install the YCSB java source code, or you can deploy a docker container.
@@ -699,122 +686,8 @@ cd YCSB
 mvn clean install
 ```
 
-You can also run a docker container of the YCSB benchmark
-
-```
-$docker run -it decomads/ycsb
-root464 # cd /root/YCSB
-root464 #  ./bin/ycsb load mongodb -P workloads/workloada -threads 1 -p recordcount=100000 -p operationcount=1000 -p mongodb.url=mongodb://192.168.104.109:31745/ycsb
-```
 
 #### Running a mongo-workload
 ```
 ./bin/ycsb load mongodb -P workloads/workloada -threads 1 -p recordcount=100000 -p operationcount=1000 -p mongodb.url=mongodb://192.168.104.109:31745/ycsb
 ```
-
-#### Running a cassandra workload 
-
-First you have to manually set up the YCSB database: see https://github.com/brianfrankcooper/YCSB/tree/master/cassandra2
-
-Running a workload
-```
-./bin/ycsb load cassandra2-cql -P workloads/workloada -threads 1 -p recordcount=100000 -p operationcount=1000 -p hosts="docker-worker-4"
-```
-
-
-
-## Troubleshooting
-
-### Clean Reinstall after failure or reboots
-
-The kubernetes-docker-multi-node and Swarm clusters are set up for performance evaluation. To prevent comparing apples to oranges we have only set up the core version without any production-grade support such as dns services and continuous deployment. 
-
-An unfortunate consequence is that a cluster node does not always restart correctly after failures or VM reboots.
-In that case you'll need stop the docker daemon, unmount existing devices and volumes in /var/lib/docker and reinstall the master or worker nodes by means of a clean install.  The list of commands below typically do the job.
-
-```
-sudo service docker stop
-sudo su
-umount `cat /proc/mounts`
-cd /var/lib
-rm -r kubelet
-rm -r docker
-umount docker/aufs/mnt/*
-rm -r docker
-sudo reboot
-...waiting for reboot....
-sudo su
-cd /var/lib
-umount docker/aufs
-rm -r docker
-cd /home/ubuntu/kubernetes_on_openstack
-./dockerinstall
-```
-
-We have included these actions in the install scripts of the Docker, Swarm and Kubernetes. 
-First execute the corresponding `xxxx_pre_reboot.sh` script for cleaning up the old installation. Then after login back in execute the normal install scripts for docker, kubernetes and swarm. Remember the install scripts for kubernetes must be executed as root.
-
-
-Note that **the juju provided cluster** (https://github.com/eddytruyen/kubernetes_on_openstack/wiki/Deploying-a-highly-available-kubernetes-cluster-via-juju) is a highly available setup of kubernetes which is designed from the ground up to better support multi-node kubernetes deployments in real distributed systems where nodes come and go.
-The juju provided Kubernetes cluster thus already manages failures of nodes and planned VM reboots. 
-
-
-### Troubleshooting Kubernetes
-
-See https://github.com/eddytruyen/kubernetes_on_openstack/wiki/Deploying-a-kubernetes-cluster-with-one-master-and-multiple-workers#issues
-
-### Troubleshooting Docker Swarm
-
-The Docker Swarm scheduler often replies that it cannot find a matching node for a certain container even if there are only a few containers deployed with no explicit resource limits or requests.
-Also it is more difficult to enforce that a certain mongodb container is deployed on a specfic node because of the complexity of the filter  mechanism (there are too many filters and filters probably are not completely orthogonal to each other)
-
-For example, the replication set instances should be deployed on docker-worker-1 to -3 because they have flavor `c2m2`
-`
-When you first run the single mongodb container, the scheduler will report that it cannot deploy the third container of the replication set. 
-
-```
-ubuntu@docker-master:~$ docker -H ${MASTER_IP}:4000 run -p 27017:27017 --cpu-shares=2 --name mongo-worker-3 -v /data/db:/data/db -d mongo:3.2.4 --replSet rs0 --storageEngine wiredTiger --logappend --logpath /var/log/mongodb/mongod.log --bind_ip 0.0.0.0
-docker: Error response from daemon: no resources available to schedule container.
-```
-
-To resolve this, you have to stop the single mongodb container. 
-
-```
-ubuntu@docker-master:~$ docker -H ${MASTER_IP}:4000 ps
-CONTAINER ID        IMAGE               COMMAND                  CREATED              STATUS              PORTS                           NAMES
-5fbc3c4067bc        mongo:3.2.4         "/entrypoint.sh --rep"   57 seconds ago       Up 56 seconds       172.17.13.51:27017->27017/tcp   docker-worker-3/mongo-worker-2
-ae6a895d9bd5        mongo:3.2.4         "/entrypoint.sh --rep"   About a minute ago   Up About a minute   172.17.13.49:27017->27017/tcp   docker-worker-1/mongo-worker-1
-292a7aeaba63        mongo:3.2.4         "/entrypoint.sh --log"   3 minutes ago        Up 3 minutes        172.17.13.50:27017->27017/tcp   docker-worker-2/some-mongo
-ubuntu@docker-master:~$ docker -H ${MASTER_IP}:4000 stop 292a7aeaba63
-292a7aeaba63
-ubuntu@docker-master:~$ docker -H ${MASTER_IP}:4000 rm 292a7aeaba63
-292a7aeaba63
-```
-
-Then run the third container. 
-
-```
-ubuntu@docker-master:~$ docker -H ${MASTER_IP}:4000 run -p 27017:27017 --cpu-shares=2 --name mongo-worker-3 -v /data/db:/data/db -d mongo:3.2.4 --replSet rs0 --storageEngine wiredTiger --logappend --logpath /var/log/mongodb/mongod.log --bind_ip 0.0.0.0
-7de438a24010e86c92d6ab72d523f324340d3ba6b3cd351fac01e4cdc1592761
-
-ubuntu@docker-master:~$ docker -H ${MASTER_IP}:4000 ps
-CONTAINER ID        IMAGE               COMMAND                  CREATED             STATUS              PORTS                           NAMES
-7de438a24010        mongo:3.2.4         "/entrypoint.sh --rep"   10 seconds ago      Up 9 seconds        172.17.13.50:27017->27017/tcp   docker-worker-2/mongo-worker-3
-5fbc3c4067bc        mongo:3.2.4         "/entrypoint.sh --rep"   2 minutes ago       Up 2 minutes        172.17.13.51:27017->27017/tcp   docker-worker-3/mongo-worker-2
-ae6a895d9bd5        mongo:3.2.4         "/entrypoint.sh --rep"   2 minutes ago       Up 2 minutes        172.17.13.49:27017->27017/tcp   docker-worker-1/mongo-worker-1
-```
-
-Finally run again the single mongodb container.
-
-```
-ubuntu@docker-master:~$ docker -H ${MASTER_IP}:4000 run -p 27017:27017  --name some-mongo -v /data/db:/data/db -d mongo:3.2.4  --logappend --logpath /var/log/mongodb/mongod.log --bind_ip 0.0.0.0
-91776fc474e74802e5da7d8ff849d749d641bca76b784c2fdf17d540ead95917
-ubuntu@docker-master:~$ docker -H ${MASTER_IP}:4000 ps
-CONTAINER ID        IMAGE               COMMAND                  CREATED              STATUS              PORTS                           NAMES
-91776fc474e7        mongo:3.2.4         "/entrypoint.sh --log"   6 seconds ago        Up 5 seconds        172.17.13.54:27017->27017/tcp   docker-worker-4/some-mongo
-7de438a24010        mongo:3.2.4         "/entrypoint.sh --rep"   About a minute ago   Up About a minute   172.17.13.50:27017->27017/tcp   docker-worker-2/mongo-worker-3
-5fbc3c4067bc        mongo:3.2.4         "/entrypoint.sh --rep"   3 minutes ago        Up 3 minutes        172.17.13.51:27017->27017/tcp   docker-worker-3/mongo-worker-2
-ae6a895d9bd5        mongo:3.2.4         "/entrypoint.sh --rep"   3 minutes ago        Up 3 minutes        172.17.13.49:27017->27017/tcp   docker-worker-1/mongo-worker-1
-```
-
-
