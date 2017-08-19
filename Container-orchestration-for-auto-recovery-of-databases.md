@@ -16,4 +16,4 @@ Information about the used deployment tools for setting up container orchestrati
 
 * [Installing kubeadm](https://kubernetes.io/docs/setup/independent/create-cluster-kubeadm/)
 
- 
+* [Installing MongoDB replicasets in Ubuntu VMs](Installing-MongoDB-replicasets-in-Ubuntu) 
