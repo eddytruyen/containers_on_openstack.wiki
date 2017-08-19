@@ -1,14 +1,14 @@
 This wiki page provides code and results of the experiments for our paper, entitled "Evaluation of container orchestration systems with respect to auto-recovery of databases"
 
-All configurations for the MongoDB deployments, YCSB benchmark, and the results of the experiments can be found in [this subdirectory of the project](../tree/master/Middleware2017). It is structured according to the two experiments. Within each experiment directory, there is a subdirectory containing the scripts or declarative configurations for starting the Mongodb instances, respectively by means of Docker, Kubernetes, Docker Swarm, and apt-get and upstart. Additional bar plots and scaleplots are provided in the Rdata-results subdirectory of each experiment. Resource measurements stats and some analysis can be found in de dstat-analysis subdirectory of each experiment.
+All configurations for the MongoDB deployments, YCSB benchmark, and the results of the experiments can be found in [this subdirectory of the project](../tree/master/Middleware2017). It is structured according to the two experiments. Within each experiment directory, there is a subdirectory containing the scripts or declarative configurations for starting the Mongodb instances, respectively by means of Docker, Kubernetes, Docker Swarm, and apt-get and upstart. Additional bar plots and scaleplots are provided in the Rdata-results subdirectory of each experiment. Resource measurements stats and a more extended analysis  than in the paper can be found in the dstat-analysis subdirectory of each experiment.
 
-More specifically, additional information for experiment 1: 
-* A detailed analysis of the reported resource consumption for Workload E in Table 2 of the paper can be found in the in [this excell sheet](../tree/master/Middleware2017/experiment1/research_question_1/results/dstat-analysis/Comparison_Ev1.xlsx )
+More specifically, additional information for experiment 1 includes: 
+* A more detailed analysis of the resource consumption can be found in [this excell sheet](../tree/master/Middleware2017/experiment1/research_question_1/results/dstat-analysis/Comparison_Ev1.xlsx )
 * An overview of the mean and 0.95 quantile response latencies for all workloads of research questions 1 and 2 can be found
 [here](../tree/master/Middleware2017/experiment1/research_question_1/results/Rdata-results) and [here](../tree/master/Middleware2017/experiment1/research_question_2/results/Rdata-results) 
 * All Rdata is stored in rds files.
 
-Information about the used deployment tools for setting up container orchestration systems can be found below:
+Information about the used deployment tools for setting up the container orchestration systems can be found below:
 
 * [Portable multi-node Kubernetes-cluster using docker-multinode](https://github.com/eddytruyen/kube-deploy/tree/master/docker-multinode)
   * [Explanation of the install scripts](Deploying-a-kubernetes-cluster-based-on-the-docker-multi-node-project)
