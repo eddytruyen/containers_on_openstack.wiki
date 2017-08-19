@@ -29,8 +29,8 @@ Information about the used deployment tools for setting up the container orchest
 
 Some of the above links contain deprecated information. The container orchestration systems and their surrounding eco-system of deployment tools and plugins evolve after all quicker than we are able to evaluate it! 
  
-For example, docker-multinode has been superseeded by kubeadm in the official kubernetes.io documentation site. It has heen discontinued and removed from github. 
+For example, docker-multinode has been superseded by kubeadm in the official kubernetes.io documentation site. 
 
 Moreover, the company behind the Open source software Flocker (https://github.com/ScatterHQ/flocker/) has stopped. As such all Linux packages and latest resources where destroyed on AWS.  We migitated this issue by creating images of the VMs with Flocker installed on it. As such we could continue the experiments. 
 
-Flocker has been a pioneer in data volume management for dockerized applications. Testing Flocker and the older docker-multinode project still has a lot of value as it provides us with insights about their actual performance and what could be learned to improve the performance.
+Flocker has been a pioneer in data volume management for dockerized applications. Testing Flocker and the older docker-multinode project still has value as it provides us with insights about their actual performance and what could be learned to improve the performance.
