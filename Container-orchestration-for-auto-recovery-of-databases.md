@@ -6,12 +6,15 @@ Information about the used deployment tools for setting up container orchestrati
 
 * [Portable multi-node Kubernetes-cluster using docker-multinode](https://github.com/eddytruyen/kube-deploy/tree/master/docker-multinode)
   * [Explanation of the install scripts](../../wiki/Deploying-a-kubernetes-cluster-based-on-the-docker-multi-node-project)
-  * [Explanation about the integration with Flocker](https://github.com/eddytruyen/kube-deploy/wiki/Flocker-volumes-for-the-Portable-Multi-Node-Kubernetes-cluster-(deprecated))
   * [Integration with openstack Cinder and LBaaS services](../../wiki/Openstack-integration:-Cinder-volumes-and-Exposing-services-via-Openstack-loadbalancers-(tested-until-kubernetes-version-1.1.7))
   
 * [Installing docker swarm integrated mode](../../wiki/Docker-swarm-integrated-mode)
-  * [Integration with Flocker (deprecated)](https://flocker.readthedocs.io/en/latest/docker-integration/manual-install.html)
+  
+* Integration with Flocker (deprecated)
+   * [Docker Swarm] (https://flocker.readthedocs.io/en/latest/docker-integration/manual-install.html)
+   * [Kubernetes] (https://github.com/eddytruyen/kube-deploy/wiki/Flocker-volumes-for-the-Portable-Multi-Node-Kubernetes-cluster-(deprecated))
+   * scripts for starting and managing a running Flocker deployment can be found in [this subdirectory](../tree/Master/flocker)
 
-* [Installing kubeadm](../../wiki/kubeadm)
+* [Installing kubeadm](https://kubernetes.io/docs/setup/independent/create-cluster-kubeadm/)
 
  
