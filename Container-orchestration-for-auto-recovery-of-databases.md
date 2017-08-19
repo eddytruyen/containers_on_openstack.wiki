@@ -6,7 +6,7 @@ Information about the used deployment tools for setting up container orchestrati
 
 * [Portable multi-node Kubernetes-cluster using docker-multinode](https://github.com/eddytruyen/kube-deploy/tree/master/docker-multinode)
   * [Explanation of the install scripts](Deploying-a-kubernetes-cluster-based-on-the-docker-multi-node-project)
-  * [Integration with openstack Cinder and LBaaS services](Openstack-integration:-Cinder-volumes-and-Exposing-services-via-Openstack-loadbalancers-(tested-until-kubernetes-version-1.1.7)
+  * [Integration with openstack Cinder and LBaaS services](Openstack-integration:-Cinder-volumes-and-Exposing-services-via-Openstack-loadbalancers-(tested-until-kubernetes-version-1.1.7))
   
 * [Installing docker swarm integrated mode](../../wiki/Docker-swarm-integrated-mode)
   
