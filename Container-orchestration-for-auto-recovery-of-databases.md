@@ -10,7 +10,7 @@ Information about the used deployment tools for setting up container orchestrati
   * [Integration with openstack Cinder and LBaaS services](../../wiki/Openstack-integration:-Cinder-volumes-and-Exposing-services-via-Openstack-loadbalancers-(tested-until-kubernetes-version-1.1.7))
   
 * [Installing docker swarm integrated mode](../../wiki/Docker-swarm-integrated-mode)
-  * [Integration with Flocker]
+  * [Integration with Flocker (deprecated)](https://flocker.readthedocs.io/en/latest/docker-integration/manual-install.html)
 
 * [Installing kubeadm](../../wiki/kubeadm)
 
