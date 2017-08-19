@@ -7,7 +7,7 @@ Information about the used deployment tools for setting up container orchestrati
 * [Portable multi-node Kubernetes-cluster using docker-multinode](https://github.com/eddytruyen/kube-deploy/tree/master/docker-multinode)
   * [Explanation of the install scripts](Deploying-a-kubernetes-cluster-based-on-the-docker-multi-node-project)
   
-* [Installing docker swarm integrated mode](../../wiki/Docker-swarm-integrated-mode)
+* [Installing docker swarm integrated mode](Docker-swarm-integrated-mode)
   
 * Integration with Flocker (deprecated)
    * [Docker Swarm](https://flocker.readthedocs.io/en/latest/docker-integration/manual-install.html)
