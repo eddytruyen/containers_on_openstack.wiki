@@ -11,9 +11,9 @@ Information about the used deployment tools for setting up container orchestrati
 * [Installing docker swarm integrated mode](../../wiki/Docker-swarm-integrated-mode)
   
 * Integration with Flocker (deprecated)
-   * [Docker Swarm] (https://flocker.readthedocs.io/en/latest/docker-integration/manual-install.html)
-   * [Kubernetes] (https://github.com/eddytruyen/kube-deploy/wiki/Flocker-volumes-for-the-Portable-Multi-Node-Kubernetes-cluster-(deprecated))
-   * scripts for starting and managing a running Flocker deployment can be found in [this subdirectory](../tree/Master/flocker)
+   * [Docker Swarm](https://flocker.readthedocs.io/en/latest/docker-integration/manual-install.html)
+   * [Kubernetes](https://github.com/eddytruyen/kube-deploy/wiki/Flocker-volumes-for-the-Portable-Multi-Node-Kubernetes-cluster-(deprecated))
+   * scripts for starting and managing a running Flocker deployment can be found in [this subdirectory](../tree/master/flocker)
 
 * [Installing kubeadm](https://kubernetes.io/docs/setup/independent/create-cluster-kubeadm/)
 
