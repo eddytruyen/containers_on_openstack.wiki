@@ -24,6 +24,8 @@ Information about the used deployment tools for setting up container orchestrati
 
 * [Installing MongoDB replicasets in Ubuntu VMs](Installing-MongoDB-replicasets-in-Ubuntu)
 
+* [Tutorial: deploying all the above CO systems on our OpenStack cloud, and deploying MongoDB clusters](Overview-of-the-Openstack-cloud-and-how-to-create-the-deployments-for-experiments-1-and-2-of-the-Middleware-2017-Industry-Track-submission)
+
 
 Some of the above links contain deprecated information. The container orchestration systems and their surrounding eco-system of deployment tools and plugins evolve after all quicker than we are able to evaluate it! 
  
