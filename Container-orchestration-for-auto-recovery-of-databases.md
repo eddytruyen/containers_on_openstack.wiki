@@ -31,6 +31,6 @@ Some of the above links contain deprecated information. The container orchestrat
  
 For example, docker-multinode has been superseded by kubeadm in the official kubernetes.io documentation site. 
 
-Moreover, the company behind the Open source software Flocker (https://github.com/ScatterHQ/flocker/) has stopped. As such all Linux packages and latest resources where destroyed on AWS.  We migitated this issue by creating images of the VMs with Flocker installed on it. As such we could continue the experiments. 
+Moreover, the company behind the Open source software Flocker (https://github.com/ScatterHQ/flocker/) has stopped. Unfortunately, all Linux packages and latest resources have also been destroyed as they where stored on AWS.  We migitated this issue by creating images of existing VMs with Flocker already installed on it. As such we could continue the experiments. 
 
 Flocker has been a pioneer in data volume management for dockerized applications. Testing Flocker and the older docker-multinode project still has value as it provides us with insights about their actual performance and what could be learned to improve the performance.
