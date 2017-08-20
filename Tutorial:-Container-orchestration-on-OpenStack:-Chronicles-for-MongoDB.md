@@ -247,7 +247,7 @@ Then clone the kube-deploy repository in your HOME DIR
 
 ```
 git clone https://github.com/kubernetes/kube-deploy/
-``
+```
 
 Then install the master as follows: execute as root
 
