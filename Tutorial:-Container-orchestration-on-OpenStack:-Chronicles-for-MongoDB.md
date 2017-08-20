@@ -221,21 +221,20 @@ $ nova list
 
 ## Prerequisite actions on all machines
 
-Install git on all these machines, clone the kubernetes_on_openstack project, and upgrade ubuntu trusty to the latest version:
+Install git on all these machines, clone the containers_on_openstack project, and upgrade ubuntu trusty to the latest version:
 
 Run concurrently for all machines i :  
 ```
-ssh -tA ubuntu@172.17.13.$i 'sudo apt-get update; sudo apt-get install git -y; git clone https://github.com/eddytruyen/kubernetes_on_openstack; sudo apt-get dist-upgrade -y; sudo reboot'; done
+ssh -tA ubuntu@172.17.13.$i 'sudo apt-get update; sudo apt-get install git -y; git clone https://github.com/eddytruyen/containers_on_openstack; sudo reboot'; done
 ```
 
 ## Installation of Kubernetes cluster using docker-multi-node
 
-At the time of writing this, the latest stable release of kubernetes is 1.2.4, but there is a serious bug in the hyperkube binary that we use for setting up the kubernetes cluster.  That's why we test a more stable version of Kubernetes: v1.1.7, which is the last major release of version 1.1 Look here for more details: https://github.com/eddytruyen/kubernetes_on_openstack/wiki/Deploying-a-kubernetes-cluster-with-one-master-and-multiple-workers#bug-in-kubernetes-123
+At the time of writing this, the latest stable release of kubernetes is 1.4.8
 
+We have followed the procedure as explained in https://github.com/eddytruyen/kube-deploy/tree/master/docker-multinode
 
-We have followed the procedure as explained in http://kubernetes.io/docs/getting-started-guides/docker-multinode/.
-
-To automate the procedure, we have provided some scripts in the kubernetes_on_openstack directory
+To automate the procedure, we have provided some scripts in the containers_on_openstack directory
 
 For all the kubernetes machines: login as root, add to the .bashrc file in /root  the following environement variables, e.g. 
 
@@ -253,11 +252,11 @@ git clone https://github.com/kubernetes/kube-deploy/
 Then install the master as follows: execute as root
 
 ```
-cd docker_1.12;
-kubernetes_on_openstack/kubernetes-docker-multi-node-install-master.sh
+cd containers_on_openstack/docker_1.12
+./kubernetes-docker-multi-node-install-master.sh
 ```
 
-To add a worker node execute `kubernetes_on_openstack/kubernetes-docker-multi-node-install-worker.sh` as root
+To add a worker node execute `./kubernetes-docker-multi-node-install-worker.sh` as root
 
 
 The kubectl commandlinetool of Kubernetes is also downloaded by the master script
@@ -314,13 +313,14 @@ See [here](containers_on_openstack/wiki/Docker-swarm-integrated-mode)
 
 For all the docker instances: execute:
 
+```
 cd docker_1.12
 ./dockerinstall
+```
 
+## Installation of highly available and automated kubernetes cluster (deprecated)
 
-## Installation of highly available and automated kubernetes cluster.
-
-See: https://github.com/eddytruyen/containers_on_openstack/wiki/Deploying-a-highly-available-kubernetes-cluster-via-juju.
+See: https://github.com/eddytruyen/containers_on_openstack/wiki/Deploying-a-highly-available-kubernetes-cluster-via-juju-(deprecated)
 
 We deploy the 1.1.7 version of the juju cluster for the test-setup
 
@@ -334,9 +334,9 @@ We distinguish between two experiments. In the first experiment we deploy a sing
 We use the openstack instances with flavor `c2m2` for running this type of process.
 
 #### Native deployment
-On instance `mongodb-4`, execute `kubernetes_on_openstack/mongo_native/mongodb_install`.
+On instance `mongodb-4`, execute `containers_on_openstack/mongo_native/mongodb_install`.
 
-Adapt the `/etc/mongod.conf` file as indicated at the top page of https://github.com/eddytruyen/kubernetes_on_openstack/wiki/Performance-evaluation-of-Kubernetes:-the-mongodb-case
+Adapt the `/etc/mongod.conf` file as indicated at the top page of https://github.com/eddytruyen/containers_on_openstack/wiki/Performance-evaluation-of-Kubernetes:-the-mongodb-case
 
 Restart the mongodb database: `sudo service mongod restart`
 
@@ -345,7 +345,8 @@ Restart the mongodb database: `sudo service mongod restart`
 On instance `kube-master`, execute the following commands for deploying a single mongodb container on `kube-worker-4`.
 
 ```
-cd kubernetes_on_openstack/kube-yaml-files-of-services/mongo
+cd containers_on_openstack/kube-yaml-files-of-services/kube-mongo/experiment-1/mongo-identical-configuration-as-native-mongo/
+
 kubect label node kube-worker-4 mongodbHost="true"
 kubectl create -f mongo-service.yaml
 kubectl create -f mongodb_hostPathVolume.yaml
@@ -354,8 +355,7 @@ kubectl create -f mongodb_hostPathVolume.yaml
 In the highly available and automated Kubernetes cluster, a very similar procedure is followed: On a random node of the kubernetes cluster, execute the following commands for deploying a single mongodb container on `juju-machine-6'
 
 ```
-cd kubernetes_on_openstack/kube-yaml-files-of-services/mongo
-kubect label node <IP address of juju-machine-6> mongodbHost="true"
+cd containers_on_openstack/kube-yaml-files-of-services/kube-mongo/experiment-1/mongo-identical-configuration-as-native-mongo/kubect label node <IP address of juju-machine-6> mongodbHost="true"
 kubectl create -f mongo-service.yaml
 kubectl create -f mongodb_hostPathVolume.yaml
 ```
@@ -363,16 +363,17 @@ kubectl create -f mongodb_hostPathVolume.yaml
 
 #### Deployment in Docker Swarm
 
-Scripts have been provided.
+Scripts have been provided in kube-yaml-files-of-services/kube-mongo/experiment-1/swarm
+
 First execute 'create_network.sh' on the manager node, but only if you want to reach containers via a NodePort or Cluster IP.
 Then execute `create_local_volume.sh` on the worker node
-Then execute  `create_mongo_service.sh` on the masnager node.
+Then execute  `create_mongo_service.sh` on the manager node.
 
 #### Deployment in Docker-only machines 
 On instance `mongodb-docker-4`, execute the following docker command
 
 ```
-sudo docker run -p 27017:27017 --name some-mongo -v /data/db:/data/db -d mongo:3.2.4 --storageEngine wiredTiger --logappend --logpath /var/log/mongodb/mongod.log --bind_ip 0.0.0.0
+sudo docker run --net=host -p 27017:27017 --name some-mongo -v /data/db:/data/db -d mongo:3.2.4 --storageEngine wiredTiger --logappend --logpath /var/log/mongodb/mongod.log --bind_ip 0.0.0.0
 ```
 
 
@@ -381,7 +382,7 @@ sudo docker run -p 27017:27017 --name some-mongo -v /data/db:/data/db -d mongo:3
 We install a replication set on three worker nodes with a `c2m2` flavor 
 
 #### Native deployment
-For the native mongodb replication setup, instructions are provided here: https://github.com/eddytruyen/kubernetes_on_openstack/wiki/Native-mongodb-installation-notes
+For the native mongodb replication setup, instructions are provided here: https://github.com/eddytruyen/containers_on_openstack/wiki/Native-mongodb-installation-notes
 
 Deploy these three mongodb process on `mongodb-1`, `mongodb-3` and `mongodb-3` 
 
@@ -394,13 +395,15 @@ The replication set will be deployed on instances `kube-worker-1`,
 To do this, execute the following commands on instance `kube-master`:
 
 ```
-cd kubernetes_on_openstack/kube-yaml-files-of-services/mongo/replicaset
+cd containers_on_openstack/kube-yaml-files-of-services/kube-mongo/experiment-2/replicaset
 for i in `seq 1 3`; do kubectl label node kube-worker-$i mongodbHost-$i="true"; done
 for i in `seq 1 3`; do kubectl create -f mongo-service-$i.yaml; kubectl create -f mongo-controller-$i.yaml; done
 ```
 
+Before executing the above for loop, check first if the mongo-controller files have opened a HostPort on 27017
 
-Open the file `~/kubernetes_on_openstack/kube-yaml-files-of-services/mongo/replicaset/rs-initiate-command-Containerport` and modify the host fields to the IP addresses of `kube-worker-1`, `kube-worker-2` and `kube-worker-3`
+
+Open the file `containers_on_openstack/kube-yaml-files-of-services/kube-mongo/experiment-2/replicaset/rs-initiate-command-Containerport` and modify the host fields to the IP addresses of `kube-worker-1`, `kube-worker-2` and `kube-worker-3`
 
 Then open a mongo shell to one one of the instances 
 
@@ -478,53 +481,44 @@ RSO PRIMARY>
 On the highly available and automated kubernetes cluster, a very similar procedure is followed. The replication set will be deployed on instances `juju-machine-3', `juju-machine-4`, `juju-machine-5'. To do this, execute on the a random node of the kubernetes cluster the following commands:
 
 ```
-cd kubernetes_on_openstack/kube-yaml-files-of-services/mongo/replicaset
+cd containers_on_openstack/kube-yaml-files-of-services/kube-mongo/experiment-1/replicaset
 kubectl get nodes
 kubectl label node <Node name of juju-worker-1> mongodbHost-1="true"
 kubectl label node <Node name of juju-worker-2> mongodbHost-2="true"
 kubectl label node <Node name of juju-worker-3> mongodbHost-3="true"
 
+for i in `seq 1 3`; do kubectl create -f kubectl create -f mongo-controller-$i.yaml; done
+```
+
+To do this, execute the following commands on instance `kube-master`:
+
+```
+cd containers_on_openstack/kube-yaml-files-of-services/kube-mongo/experiment-2/replicaset
+for i in `seq 1 3`; do kubectl label node kube-worker-$i mongodbHost-$i="true"; done
 for i in `seq 1 3`; do kubectl create -f mongo-service-$i.yaml; kubectl create -f mongo-controller-$i.yaml; done
 ```
 
-Also open the file `rs-initiate-command-Containerport` in directory kubernetes_on_openstack\kube-yaml=files=of-services\mongo\replicaset` and modify the host fields to the IP addresses of your worker nodes. 
+Before executing the above for loop, check first if the mongo-controller files have opened a HostPort on 27017
+
+Also open the file `rs-initiate-command-Containerport` in directory containers_on_openstack/kube-yaml=files=of-services/kube-mongo/experiment-2/replicaset` and modify the host fields to the IP addresses of your worker nodes. 
 
 Then open a mongo shell to one one of the instances and copy and paste the rs-initiate-command there in the same way as above
 
 
-#### Deployment in Swarm
+#### Deployment in Swarm 
 
-The replication set will be deployed on instances `docker-worker-1`, `docker-worker-2` and `docker-worker 3`.
-
-To do this run on `docker-master` the following commands.
+Create local volumes on each worker node
 ```
-docker -H ${MASTER_IP}:4000 run -p 27017:27017 --cpu-shares=2 --name mongo-worker-1 -v /data/db:/data/db -d mongo:3.2.4 --replSet rs0 --storageEngine wiredTiger --logappend --logpath /var/log/mongodb/mongod.log --bind_ip 0.0.0.0
-
-docker -H ${MASTER_IP}:4000 run -p 27017:27017 --cpu-shares=2 --name mongo-worker-2 -v /data/db:/data/db -d mongo:3.2.4 --replSet rs0 --storageEngine wiredTiger --logappend --logpath /var/log/mongodb/mongod.log --bind_ip 0.0.0.0
-
-docker -H ${MASTER_IP}:4000 run -p 27017:27017 --cpu-shares=2 --name mongo-worker-3 -v /data/db:/data/db -d mongo:3.2.4 --replSet rs0 --storageEngine wiredTiger --logappend --logpath /var/log/mongodb/mongod.log --bind_ip 0.0.0.0
-
+for i in `seq 3`; do ssh -A ubuntu@swarm-worker-$i \
+'cd containers_on_openstack/kube-yaml-files-of-services/kube-mongo/experiment-2/swarm \
+./create_local_volume $i'; done
 ```
-Open the file `~/kubernetes_on_openstack/kube-yaml-files-of-services/mongo/replicaset/rs-initiate-command-Containerport` and modify the host fields to the IP addresses of `docker-worker-1`, `docker-worker-2` and `docker-worker-3`
 
-Then open a mongo shell:
-
+On master node:
 ```
-docker run -it mongo bash
-root@06fd91ef3dca: #~ mongo -host <IP of one of the worker nodes>
-MongoDB shell version: 3.2.4
-connecting to: 172.17.13.44:27017/test
-Server has startup warnings:
-2016-05-14T12:43:23.137+0000 I CONTROL  [initandlisten] ** WARNING: You are running this process as the root user, which is not recommended.
-2016-05-14T12:43:23.137+0000 I CONTROL  [initandlisten]
-2016-05-14T12:43:23.137+0000 I CONTROL  [initandlisten]
-2016-05-14T12:43:23.137+0000 I CONTROL  [initandlisten] ** WARNING: /sys/kernel/mm/transparent_hugepage/enabled is 'always'.
-2016-05-14T12:43:23.137+0000 I CONTROL  [initandlisten] **        We suggest setting it to 'never'
-2016-05-14T12:43:23.138+0000 I CONTROL  [initandlisten]
-2016-05-14T12:43:23.138+0000 I CONTROL  [initandlisten] ** WARNING: /sys/kernel/mm/transparent_hugepage/defrag is 'always'.
-2016-05-14T12:43:23.138+0000 I CONTROL  [initandlisten] **        We suggest setting it to 'never'
-2016-05-14T12:43:23.138+0000 I CONTROL  [initandlisten]
-> 
+cd containers_on_openstack/kube-yaml-files-of-services/kube-mongo/experiment-2/swarm
+./create_network.sh
+./create_mongo_node-port_services.sh
 ```
 
 And copy the content from the rs-initiate command in the command line of the mongo shell
@@ -584,15 +578,15 @@ RSO PRIMARY>
 On three instances `mongodb-docker-1` to `mongodb-docker-3`, execute the following docker command
 
 ```
-docker run -p 27017:27017 --name mongo-worker-1 -v /data/db:/data/db -d mongo:3.2.4 --replSet rs0 --storageEngine wiredTiger --logappend --logpath /var/log/mongodb/mongod.log --bind_ip 0.0.0.0
+docker run --net=host -p 27017:27017 --name mongo-worker-1 -v /data/db:/data/db -d mongo:3.2.4 --replSet rs0 --storageEngine wiredTiger --logappend --logpath /var/log/mongodb/mongod.log --bind_ip 0.0.0.0
 ```
 
-Open the file `~/kubernetes_on_openstack/kube-yaml-files-of-services/mongo/replicaset/rs-initiate-command-Containerport` and modify the host fields to the IP addresses of `docker-mongodb-1`, `docker-mongodb-2` and `docker-mongodb-3`
+Open the file `containers_on_openstack/kube-yaml-files-of-services/mongo/replicaset/rs-initiate-command-Containerport` and modify the host fields to the IP addresses of `docker-mongodb-1`, `docker-mongodb-2` and `docker-mongodb-3`
 
 Then open a mongo shell to one one of the instances 
 
 ```
-docker run -it mongo bash
+docker execute -it <containerid> bash
 root@06fd91ef3dca: #~ mongo -host <IP of one of the worker nodes>
 MongoDB shell version: 3.2.4
 connecting to: 172.17.13.44:27017/test
