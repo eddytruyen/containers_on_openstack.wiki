@@ -1,6 +1,6 @@
 I installed mongodb version 3.2.4 on Ubuntu trusty 14.04 using the official Mongodb documentation
 
-I created a mongo service based on a mongodb 3.2.4 Pod in kubernetes. See: https://github.com/eddytruyen/kubernetes_on_openstack#mongo
+I created a mongo service based on a mongodb 3.2.4 Pod in kubernetes
 
 Specific configuration options of baseline version:
 
