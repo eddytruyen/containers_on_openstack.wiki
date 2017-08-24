@@ -6,7 +6,7 @@ More specifically, additional information for experiment 1 includes:
 * A more detailed analysis of the resource consumption can be found in [this excell sheet](../tree/master/Middleware2017/experiment1/research_question_1/results/dstat-analysis/Comparison_Ev1.xlsx )
 * An overview of the mean and 0.95 quantile response latencies for all workloads of research questions 1 and 2 can be found
 [here](../tree/master/Middleware2017/experiment1/research_question_1/results/Rdata) and [here](../tree/master/Middleware2017/experiment1/research_question_2/results/Rdata) 
-* All Rdata is stored in rds files.
+
 
 Information about the used deployment tools for setting up the container orchestration systems can be found below:
 
