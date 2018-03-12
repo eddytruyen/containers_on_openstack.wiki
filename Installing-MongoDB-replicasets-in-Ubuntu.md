@@ -1,4 +1,4 @@
-Launch three openstack Ubuntu 14.04 instances with names `mongodb-1`, `mongodb-2`, `mongodb-3`
+Launch three openstack Ubuntu 16.04 instances with names `mongodb-1`, `mongodb-2`, `mongodb-3`
 
 ### On every node
 
@@ -45,7 +45,58 @@ sudo rm -r /var/lib/mongodb/*
 sudo service mongod start
 ```
 
+
+
 ### On primary node
+Setup the MongoDB replicaset by running the following (commands)[../blob/master/IEEECloud2018/mongodb/deployment-code/VM_/rs-initiate-command]
+:
+
+```
+rs.initiate({
+     "_id" : "rs0",
+     "version" : 1,
+     "members" : [
+          {
+               "_id" : 0,
+               "host" : "mongodb-1",
+               "priority" : 1,
+	       "arbiterOnly" : false,
+               "buildIndexes" : true,
+               "hidden" : false,
+               "slaveDelay" : NumberLong(0),
+               "votes" : 1
+          },
+          {
+               "_id" : 1,
+               "host" : "mongodb-2",
+               "priority" : 1,
+               "arbiterOnly" : false,
+               "buildIndexes" : true,
+               "hidden" : false,
+               "slaveDelay" : NumberLong(0),
+               "votes" : 1
+
+          },
+          {
+               "_id" : 2,
+               "host" : "mongodb-3",
+               "priority" : 1,
+               "arbiterOnly" : false,
+               "buildIndexes" : true,
+               "hidden" : false,
+               "slaveDelay" : NumberLong(0),
+               "votes" : 1
+          }
+     ],
+     "settings" : {
+              "chainingAllowed" : true,
+              "heartbeatIntervalMillis" : 2000,
+              "heartbeatTimeoutSecs" : 10,
+              "electionTimeoutMillis" : 10000
+        }
+
+});
+
 
 ```
 ubuntu@mongodb-1:~$ mongo
@@ -59,11 +110,7 @@ Server has startup warnings:
 2016-04-25T20:11:24.865+0000 I CONTROL  [initandlisten] ** WARNING: /sys/kernel/mm/transparent_hugepage/defrag is 'always'.
 2016-04-25T20:11:24.865+0000 I CONTROL  [initandlisten] **        We suggest setting it to 'never'
 2016-04-25T20:11:24.865+0000 I CONTROL  [initandlisten]
-rs0:PRIMARY> rs.add("mongodb-2")
-{ "ok" : 1 }
-rs0:PRIMARY> rs.add("mongodb-3")
-{ "ok" : 1 }
-```
+rs0:PRIMARY> rs.initiate(....)
 
 Check the status:
 
