@@ -6,10 +6,8 @@ say, `mongodb-1`, execute the following commands
 
 ```
 sudo apt-get update 
-sudo apt-get dist-upgrade
-sudo apt-get install git 
-git clone https://github.com/eddytruyen/kubernetes_on_openstack
-kubernetes_on_openstack/mongo_native/mongodb-install
+git clone https://github.com/eddytruyen/containers_on_openstack
+containers_on_openstack/IEEECloud2018/mongodb/deployment-code/VM_/mongodb-install
 ```
 
 Then modify /etc/hosts as follows:
