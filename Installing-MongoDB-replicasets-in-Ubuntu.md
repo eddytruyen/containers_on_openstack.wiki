@@ -48,7 +48,7 @@ sudo service mongod start
 
 
 ### On primary node
-Setup the MongoDB replicaset by running the following (commands)[../blob/master/IEEECloud2018/mongodb/deployment-code/VM_/rs-initiate-command]
+Setup the MongoDB replicaset by running the following [command](../blob/master/IEEECloud2018/mongodb/deployment-code/VM_/rs-initiate-command)
 :
 
 ```
@@ -96,6 +96,7 @@ rs.initiate({
         }
 
 });
+```
 
 
 ```
@@ -111,6 +112,7 @@ Server has startup warnings:
 2016-04-25T20:11:24.865+0000 I CONTROL  [initandlisten] **        We suggest setting it to 'never'
 2016-04-25T20:11:24.865+0000 I CONTROL  [initandlisten]
 rs0:PRIMARY> rs.initiate(....)
+```
 
 Check the status:
 
