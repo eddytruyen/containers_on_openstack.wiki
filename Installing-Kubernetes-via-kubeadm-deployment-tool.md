@@ -1,4 +1,4 @@
-#Install Kubernetes master node on ubuntu xenial
+# Install Kubernetes master node on ubuntu xenial
 
 To install kubernetes master node execute the following script using this project
 
@@ -40,7 +40,7 @@ kubectl apply -f "https://cloud.weave.works/k8s/net?k8s-version=$kubever"
 ```
 Wait until the kubernetes master node is ready by executing `kubectl get nodes`.
 
-#Install Kubernetes worker node on another ubuntu xenial VM
+# Install Kubernetes worker node on another ubuntu xenial VM
 
 ```
 apt-get update
@@ -57,7 +57,7 @@ kubeadm join --token <token> <master-ip>:<master-port> --discovery-token-ca-cert
 reboot
 ```
 
-#Install the portmap CNI plugin
+# For deployments with HostPorts Install the portmap CNI plugin
 In order to setup database deployments with hostports you need to install the portmap CNI plugin on each master and worker node:
 ```
 cd weave
