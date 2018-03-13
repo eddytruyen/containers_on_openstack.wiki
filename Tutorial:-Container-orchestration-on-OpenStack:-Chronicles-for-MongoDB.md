@@ -1,6 +1,6 @@
 # Overview of our test setup
 
-We have five mongodb replication sets deployed, each of which are running as different kind of clusters: A kubernetes cluster, a docker swarm cluster, a replication set based on separate mongodb containers, a highly-available and highly automated kubernetes cluster, and as the baseline a natively deployed mongo replication set. 
+We have four mongodb replication sets deployed, each of which are running as different kind of clusters: A kubernetes cluster, a docker swarm cluster, a replication set based on separate mongodb containers and as the baseline a natively deployed mongo replication set. 
 We have a benchmark instance that runs various workloads across these different five clusters. 
 
 # Summary of topology requirements
@@ -163,232 +163,18 @@ $ for i in `seq 1 4`; do echo $i; nova show mongodb-docker-$i | grep OS-EXT-SRV-
 
 
 
-## Juju-provided kubernetes cluster
-
-```
-$ for i in `seq 1 4`; do echo $i; nova show juju-worker-$i | grep OS-EXT-SRV-ATTR:host; done
-1
-| OS-EXT-SRV-ATTR:host                 | droplet8                                                     |
-2
-| OS-EXT-SRV-ATTR:host                 | droplet5                                                     |
-3
-| OS-EXT-SRV-ATTR:host                 | droplet2                                                     |
-4
-| OS-EXT-SRV-ATTR:host                 | droplet6
-
-$ nova show juju-etcd-1 | grep OS-EXT-SRV-ATTR:host                             
-| OS-EXT-SRV-ATTR:host                 | droplet4     
-```
-
-
-## Summary of all instances:
-
-```
-$ nova list
-+--------------------------------------+--------------------------+--------+------------+-------------+-----------------------------------------+
-| ID                                   | Name                     | Status | Task State | Power State | Networks                                |
-+--------------------------------------+--------------------------+--------+------------+-------------+-----------------------------------------+
-| 12dea1d7-357e-4912-b9be-b64c92c24025 | YCSB-2                   | ACTIVE | -          | Running     | eddy_lab=172.17.13.212, 192.168.104.119 |
-| 11fdd56b-317e-4852-a4be-45e402c14bbb | docker-master            | ACTIVE | -          | Running     | eddy_lab=172.17.13.55                   |
-| 3d064832-209c-4b21-9e45-4eb4cb084f82 | docker-worker-1          | ACTIVE | -          | Running     | eddy_lab=172.17.13.49                   |
-| 7ab20626-d05c-4e6e-9370-ce86d67ede71 | docker-worker-2          | ACTIVE | -          | Running     | eddy_lab=172.17.13.50                   |
-| d61a609e-4698-452b-9039-0f1ed99e7147 | docker-worker-3          | ACTIVE | -          | Running     | eddy_lab=172.17.13.51                   |
-| 9e4247f4-a845-457f-8efe-67b866140bc9 | docker-worker-4          | ACTIVE | -          | Running     | eddy_lab=172.17.13.54                   |
-| fcc28c69-a044-44bd-bf82-18a5f697fd68 | juju-deployer            | ACTIVE | -          | Running     | eddy_lab=172.17.13.56                   |
-| 8f3864dd-2a33-4eba-bae8-6b5d781a559e | juju-etcd-1              | ACTIVE | -          | Running     | eddy_lab=172.17.13.119, 192.168.104.109 |
-| babe13fa-fadf-4f42-bd70-8e54ddaffc1a | juju-openstack-machine-0 | ACTIVE | -          | Running     | eddy_lab=172.17.13.110, 192.168.104.169 |
-| 0552d1a4-c26a-4527-8fd8-6449f71a9de1 | juju-worker-1            | ACTIVE | -          | Running     | eddy_lab=172.17.13.111, 192.168.104.158 |
-| 01bf7d7e-5981-423b-bdcf-0ec33f9a840f | juju-worker-2            | ACTIVE | -          | Running     | eddy_lab=172.17.13.112, 192.168.104.127 |
-| 7a4495e3-352a-49d6-9407-aef8243075ed | juju-worker-3            | ACTIVE | -          | Running     | eddy_lab=172.17.13.115, 192.168.104.115 |
-| f57942bb-64a5-4574-941b-848ae1aff3fa | juju-worker-4            | ACTIVE | -          | Running     | eddy_lab=172.17.13.121, 192.168.104.161 |
-| a36ddb8d-3e6f-49d5-89a4-b975b026368f | kube-master              | ACTIVE | -          | Running     | eddy_lab=172.17.13.43                   |
-| c818bcee-d805-4b93-b6fd-47df521019ee | kube-worker-1            | ACTIVE | -          | Running     | eddy_lab=172.17.13.46                   |
-| b09f1f45-d75f-4e67-b43a-4776221281ca | kube-worker-2            | ACTIVE | -          | Running     | eddy_lab=172.17.13.44                   |
-| b17e1f7a-d755-440c-adbd-d4365e161d14 | kube-worker-3            | ACTIVE | -          | Running     | eddy_lab=172.17.13.45                   |
-| f5d7f4ef-155f-4fe6-ad29-07645531c2ad | kube-worker-4            | ACTIVE | -          | Running     | eddy_lab=172.17.13.47                   |
-| b4367482-15b4-4301-8e85-0c06e176311a | mongodb-1                | ACTIVE | -          | Running     | eddy_lab=172.17.13.172, 192.168.104.159 |
-| d58ed49b-0214-48ae-bd87-fb434683999e | mongodb-2                | ACTIVE | -          | Running     | eddy_lab=172.17.13.173, 192.168.104.108 |
-| bf78e461-b16c-45c9-abc6-883ed9daf876 | mongodb-3                | ACTIVE | -          | Running     | eddy_lab=172.17.13.48                   |
-| fc850854-f426-4785-9ff4-b68d38992798 | mongodb-4                | ACTIVE | -          | Running     | eddy_lab=172.17.13.52                   |
-| 39d120cd-3a12-457d-b377-fe8cd576ada4 | mongodb-docker-1         | ACTIVE | -          | Running     | eddy_lab=172.17.13.122                  |
-| 30e6fb97-4bbf-4a98-8dc0-f6dd02c28761 | mongodb-docker-2         | ACTIVE | -          | Running     | eddy_lab=172.17.13.123                  |
-| 8dc2aecc-98c6-411d-aa5f-01cc311081f5 | mongodb-docker-3         | ACTIVE | -          | Running     | eddy_lab=172.17.13.11                   |
-| f0de6781-86f6-40f9-bdf6-a758570e3ae9 | mongodb-docker-4         | ACTIVE | -          | Running     | eddy_lab=172.17.13.53                   |
-+--------------------------------------+--------------------------+--------+------------+-------------+-----------------------------------------+
-```
-
-# Installation procedure of clusters
-
-## Prerequisite actions on all machines
-
-Install git on all these machines, clone the containers_on_openstack project, and upgrade ubuntu trusty to the latest version:
-
-Run concurrently for all machines i :  
-```
-ssh -tA ubuntu@172.17.13.$i 'sudo apt-get update; sudo apt-get install git -y; git clone https://github.com/eddytruyen/containers_on_openstack; sudo reboot'; done
-```
-
-## Installation of Kubernetes cluster using docker-multi-node
-
-At the time of writing this, the latest stable release of kubernetes is 1.4.8
-
-We have followed the procedure as explained in https://github.com/eddytruyen/kube-deploy/tree/master/docker-multinode
-
-To automate the procedure, we have provided some scripts in the containers_on_openstack directory
-
-For all the kubernetes machines: login as root, add to the .bashrc file in /root  the following environement variables, e.g. 
-
-```
-export K8S_VERSION=v1.4.8
-export MASTER_IP=IP of Master node.
-```
-
-Then clone the kube-deploy repository in your HOME DIR
-
-```
-git clone https://github.com/kubernetes/kube-deploy/
-```
-
-Then install the master as follows: execute as root
-
-```
-cd containers_on_openstack/docker_1.12
-./kubernetes-docker-multi-node-install-master.sh
-```
-
-To add a worker node execute `./kubernetes-docker-multi-node-install-worker.sh` as root
-
-
-The kubectl commandlinetool of Kubernetes is also downloaded by the master script
-
-You can now get an overview of the nodes in the kubernetes cluster by executing the `kubectl get nodes` command:
-```
-ubuntu@kube-master:~$ kubectl get nodes
-NAME            STATUS    AGE
-kube-master     Ready     14h
-kube-worker-1   Ready     14h
-kube-worker-2   Ready     14h
-kube-worker-3   Ready     13h
-kube-worker-4   Ready     13h
-```
-To get information on some of the application services deployed, execute `kubectl get services`
-```
-ubuntu@kube-master:~$ kubectl get services -l name=mongo -o yaml
-apiVersion: v1
-items:
-- apiVersion: v1
-  kind: Service
-  metadata:
-    creationTimestamp: 2016-05-14T12:50:28Z
-    labels:
-      name: mongo
-    name: mongo
-    namespace: default
-    resourceVersion: "722"
-    selfLink: /api/v1/namespaces/default/services/mongo
-    uid: 6f852b33-19d2-11e6-97d9-fa163e1fdbb4
-  spec:
-    clusterIP: 10.0.0.27
-    ports:
-    - nodePort: 32109
-      port: 27017
-      protocol: TCP
-      targetPort: 27017
-    selector:
-      name: mongo
-    sessionAffinity: None
-    type: NodePort
-  status:
-    loadBalancer: {}
-kind: List
-metadata: {}
-```
-
-## Installation of Docker Swarm cluster
-
-
-See [here](containers_on_openstack/wiki/Docker-swarm-integrated-mode)
-
-## Installation of only-docker machines
-
-For all the docker instances: execute:
-
-```
-cd docker_1.12
-./dockerinstall
-```
-
-## Installation of highly available and automated kubernetes cluster (deprecated)
-
-See: https://github.com/eddytruyen/containers_on_openstack/wiki/Deploying-a-highly-available-kubernetes-cluster-via-juju-(deprecated)
-
-We deploy the 1.1.7 version of the juju cluster for the test-setup
-
-
-# The Mongodb case
-
-We distinguish between two experiments. In the first experiment we deploy a single mongodb process without replication  on a single node within each of the three different clusters. We also deploy a mongodb process on the `mongodb-docker` instance.  In the second experiment we deploy a replication set in the three cluster setups.
-
-
-## Deployment of one mongodb process
-We use the openstack instances with flavor `c2m2` for running this type of process.
-
-#### Native deployment
-On instance `mongodb-4`, execute `containers_on_openstack/mongo_native/mongodb_install`.
-
-Adapt the `/etc/mongod.conf` file as indicated at the top page of https://github.com/eddytruyen/containers_on_openstack/wiki/Performance-evaluation-of-Kubernetes:-the-mongodb-case
-
-Restart the mongodb database: `sudo service mongod restart`
-
-
-#### Deployment in Kubernetes
-On instance `kube-master`, execute the following commands for deploying a single mongodb container on `kube-worker-4`.
-
-```
-cd containers_on_openstack/kube-yaml-files-of-services/kube-mongo/experiment-1/mongo-identical-configuration-as-native-mongo/
-
-kubect label node kube-worker-4 mongodbHost="true"
-kubectl create -f mongo-service.yaml
-kubectl create -f mongodb_hostPathVolume.yaml
-```
-
-In the highly available and automated Kubernetes cluster, a very similar procedure is followed: On a random node of the kubernetes cluster, execute the following commands for deploying a single mongodb container on `juju-machine-6'
-
-```
-cd containers_on_openstack/kube-yaml-files-of-services/kube-mongo/experiment-1/mongo-identical-configuration-as-native-mongo/kubect label node <IP address of juju-machine-6> mongodbHost="true"
-kubectl create -f mongo-service.yaml
-kubectl create -f mongodb_hostPathVolume.yaml
-```
-
-
-#### Deployment in Docker Swarm
-
-Scripts have been provided in kube-yaml-files-of-services/kube-mongo/experiment-1/swarm
-
-First execute 'create_network.sh' on the manager node, but only if you want to reach containers via a NodePort or Cluster IP.
-Then execute `create_local_volume.sh` on the worker node
-Then execute  `create_mongo_service.sh` on the manager node.
-
-#### Deployment in Docker-only machines 
-On instance `mongodb-docker-4`, execute the following docker command
-
-```
-sudo docker run --net=host -p 27017:27017 --name some-mongo -v /data/db:/data/db -d mongo:3.2.4 --storageEngine wiredTiger --logappend --logpath /var/log/mongodb/mongod.log --bind_ip 0.0.0.0
-```
-
-
-## Deployment of a mongo replication set 
+# Deployment of a mongo replication set 
 
 We install a replication set on three worker nodes with a `c2m2` flavor 
 
 #### Native deployment
-For the native mongodb replication setup, instructions are provided here: https://github.com/eddytruyen/containers_on_openstack/wiki/Native-mongodb-installation-notes
+For the native mongodb replication setup, instructions are provided here: https://github.com/eddytruyen/containers_on_openstack/wiki/Installing-MongoDB-replicasets-directly-in-Ubuntu-VM
 
 Deploy these three mongodb process on `mongodb-1`, `mongodb-3` and `mongodb-3` 
 
 
 
-#### Deployment in Kubernetes
+#### Deployment in Kubernetes via HostPorts
 The replication set will be deployed on instances `kube-worker-1`, 
 `kube-worker-2`and `kube-worker-3`. 
 
@@ -402,8 +188,7 @@ for i in `seq 1 3`; do kubectl create -f mongo-service-$i.yaml; kubectl create -
 
 Before executing the above for loop, check first if the mongo-controller files have opened a HostPort on 27017
 
-
-Open the file `containers_on_openstack/kube-yaml-files-of-services/kube-mongo/experiment-2/replicaset/rs-initiate-command-Containerport` and modify the host fields to the IP addresses of `kube-worker-1`, `kube-worker-2` and `kube-worker-3`
+Execute in each container a bash script that adds mongodb-1, mongodb-2, mongodb-3 entries to /etc/hosts with the respective IP addresses of kube-worker-1, kube-worker-2. kube-worker-3 
 
 Then open a mongo shell to one one of the instances 
 
@@ -425,7 +210,7 @@ Server has startup warnings:
 > 
 ```
 
-And copy the content from the rs-initiate command in the command line of the mongo shell
+Copy And paste the content from following rs-initiate command in the command line of the mongo shell
 
 ```
 >rs.initiate({
@@ -434,8 +219,8 @@ And copy the content from the rs-initiate command in the command line of the mon
 ...      "members" : [
 ...           {
 ...                "_id" : 0,
-...                "host" : "172.17.13.46",
-...                "priority" : 1,
+...                "host" : "mongodb-1",
+...                "priority" : 10,
 ...                "arbiterOnly" : false,
 ...                "buildIndexes" : true,
 ...                "hidden" : false,
@@ -444,8 +229,8 @@ And copy the content from the rs-initiate command in the command line of the mon
 ...           },
 ...           {
 ...                "_id" : 1,
-...                "host" : "172.17.13.44",
-...                "priority" : 1,
+...                "host" : "mongodb-2",
+...                "priority" : 9,
 ...                "arbiterOnly" : false,
 ...                "buildIndexes" : true,
 ...                "hidden" : false,
@@ -455,8 +240,8 @@ And copy the content from the rs-initiate command in the command line of the mon
 ...           },
 ...           {
 ...                "_id" : 2,
-...                "host" : "172.17.13.45",
-...                "priority" : 1,
+...                "host" : "mongodb-3",
+...                "priority" : 8,
 ...                "arbiterOnly" : false,
 ...                "buildIndexes" : true,
 ...                "hidden" : false,
@@ -477,32 +262,6 @@ And copy the content from the rs-initiate command in the command line of the mon
 RSO PRIMARY>
 
 ```
-
-On the highly available and automated kubernetes cluster, a very similar procedure is followed. The replication set will be deployed on instances `juju-machine-3', `juju-machine-4`, `juju-machine-5'. To do this, execute on the a random node of the kubernetes cluster the following commands:
-
-```
-cd containers_on_openstack/kube-yaml-files-of-services/kube-mongo/experiment-1/replicaset
-kubectl get nodes
-kubectl label node <Node name of juju-worker-1> mongodbHost-1="true"
-kubectl label node <Node name of juju-worker-2> mongodbHost-2="true"
-kubectl label node <Node name of juju-worker-3> mongodbHost-3="true"
-
-for i in `seq 1 3`; do kubectl create -f kubectl create -f mongo-controller-$i.yaml; done
-```
-
-To do this, execute the following commands on instance `kube-master`:
-
-```
-cd containers_on_openstack/kube-yaml-files-of-services/kube-mongo/experiment-2/replicaset
-for i in `seq 1 3`; do kubectl label node kube-worker-$i mongodbHost-$i="true"; done
-for i in `seq 1 3`; do kubectl create -f mongo-service-$i.yaml; kubectl create -f mongo-controller-$i.yaml; done
-```
-
-Before executing the above for loop, check first if the mongo-controller files have opened a HostPort on 27017
-
-Also open the file `rs-initiate-command-Containerport` in directory containers_on_openstack/kube-yaml=files=of-services/kube-mongo/experiment-2/replicaset` and modify the host fields to the IP addresses of your worker nodes. 
-
-Then open a mongo shell to one one of the instances and copy and paste the rs-initiate-command there in the same way as above
 
 
 #### Deployment in Swarm 
@@ -665,7 +424,11 @@ This was done using dstat
 
 ```
 sudo apt-get install dstat
+containers_on_openstack/dstat_start.sh <name of experiment>
+
 ```
+
+
 ## Installing and running the YCSB benchmark
 
 On instance YCSB-2 you can install the YCSB java source code, or you can deploy a docker container.
