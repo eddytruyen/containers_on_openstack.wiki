@@ -4,6 +4,6 @@ All configurations for the MongoDB and Cassandra deployments and the raw and ana
 (iii) dstat data and its analysis for Cassandra.
 
 In the right bar of this wiki, you find information that helps you to reproduce our experiments. 
-For cassandra detailed scripts and readme files are added in the `deployment-code` subdirectory for each deploymnent
+For cassandra detailed scripts and readme files are added in the `deployment-code` subdirectory for DockerOnly, Kubernetes and Docker Swarm
 
 
