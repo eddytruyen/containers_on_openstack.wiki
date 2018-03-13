@@ -3,7 +3,7 @@
 1) Cassandra docker uses openjdk vm while cassandra recommends installing oracle jvm.
 This is not a problem when only running cassandra. Only when developing and building cassandra, the Oracle jdk is needed
 
-## Cassandra native
+## Cassandra directly installed on Ubuntu VM
 
 1) Connection refused
 
