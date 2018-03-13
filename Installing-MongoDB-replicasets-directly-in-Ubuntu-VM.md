@@ -9,6 +9,14 @@ sudo apt-get update
 git clone https://github.com/eddytruyen/containers_on_openstack
 containers_on_openstack/IEEECloud2018/mongodb/deployment-code/VM_/mongodb-install
 ```
+Note that the `mongodb-install` script installs mongodb version 3.2.12. Mongodb:3.2.4 is unfortunately not available in the 
+package repository of ubuntu-xenial. To circumvent this problem, we installed mongodb:3.2.4 binary directly from [packages.ubuntu.com](https://packages.ubuntu.com/xenial/juju-mongodb3.2) and installed it under /usr/bin or /usr/local/bin. To start the mongodb instance in a replicaset execute the [start_mongod_rs.sh script](../blob/IEEECloud2018/mongodb/deployment-code/VM_/IEEECloud2018/mongodb/deployment-code/VM_/start_mongod_rs.sh). 
+
+
+
+
+ 
+
 
 Then modify /etc/hosts as follows:
 
