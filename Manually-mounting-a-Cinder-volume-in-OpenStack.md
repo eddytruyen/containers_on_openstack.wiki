@@ -18,4 +18,4 @@ mount -t ext4 /dev/sdb1 /my/own/datadir
 ```
 As file system type typically ext4 is choosen, hence the ext4 extensions of mkfs and the -t option in mount
 
-You can then reference the created directory in Kubernetes pods using a hostPath volume
+You can then reference the created directory in Kubernetes pods using a hostPath volume and in Docker Swarm using a local volume
