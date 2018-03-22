@@ -10,7 +10,6 @@ sudo su
 ./step1.sh
 kubeadm init
 exit
-./step2.sh
 ```
 `kubeadm` init outputs the following:
 ```
