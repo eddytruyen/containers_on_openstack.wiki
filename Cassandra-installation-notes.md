@@ -206,3 +206,5 @@ services:
 
 and then manually start cassandra nodes by executing `docker exec -it <container id> nodetool rebuild`.
 
+### Rules for using datastax client
+https://www.datastax.com/dev/blog/4-simple-rules-when-using-the-datastax-drivers-for-cassandra
